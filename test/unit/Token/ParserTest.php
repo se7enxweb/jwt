@@ -602,4 +602,55 @@ final class ParserTest extends TestCase
         $this->expectException(InvalidTokenStructure::class);
         $this->createParser()->parse('a.b.');
     }
+
+    /**
+     * @test
+     * @dataProvider nonNumericDateClaims
+     *
+     * @covers ::__construct
+     * @covers ::parse
+     * @covers ::splitJwt
+     * @covers ::parseHeader
+     * @covers ::parseClaims
+     * @covers ::parseSignature
+     * @covers ::convertDate
+     * @covers \Lcobucci\JWT\Token\InvalidTokenStructure
+     *
+     * @uses \Lcobucci\JWT\Token\Plain
+     * @uses \Lcobucci\JWT\Token\Signature
+     * @uses \Lcobucci\JWT\Token\DataSet
+     *
+     * @param mixed $value
+     */
+    public function parseShouldRaiseInvalidTokenStructureWhenDateClaimIsNotNumeric($value): void
+    {
+        $data = [RegisteredClaims::ISSUED_AT => $value];
+
+        $this->decoder->expects(self::exactly(2))
+            ->method('base64UrlDecode')
+            ->withConsecutive(['a'], ['b'])
+            ->willReturnOnConsecutiveCalls('a_dec', 'b_dec');
+
+        $this->decoder->expects(self::exactly(2))
+            ->method('jsonDecode')
+            ->withConsecutive(['a_dec'], ['b_dec'])
+            ->willReturnOnConsecutiveCalls(
+                ['typ' => 'JWT', 'alg' => 'HS256'],
+                $data
+            );
+
+        $this->expectException(InvalidTokenStructure::class);
+        $this->expectExceptionMessage('Value is not in the allowed date format');
+        $this->createParser()->parse('a.b.c');
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public function nonNumericDateClaims(): iterable
+    {
+        yield 'null' => [null];
+        yield 'boolean true' => [true];
+        yield 'boolean false' => [false];
+        yield 'list' => [[2021, 10, 10]];
+        yield 'associative array (JSON object)' => [['year' => 2021]];
+    }
 }

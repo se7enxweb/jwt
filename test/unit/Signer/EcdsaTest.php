@@ -15,6 +15,7 @@ use function openssl_pkey_get_private;
 use function openssl_pkey_get_public;
 use function openssl_sign;
 use function openssl_verify;
+use function str_repeat;
 
 use const OPENSSL_ALGO_SHA256;
 
@@ -160,6 +161,51 @@ final class EcdsaTest extends TestCase
                 $payload,
                 self::$ecdsaKeys['public1']
             )
+        );
+    }
+
+    /**
+     * @test
+     * @dataProvider malformedSignatures
+     *
+     * @covers ::verify
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\ConversionFailed
+     *
+     * @uses \Lcobucci\JWT\Signer\Ecdsa::__construct
+     * @uses \Lcobucci\JWT\Signer\Key\InMemory
+     */
+    public function verifyShouldReturnFalseWhenSignatureHasAnInvalidLength(string $signature): void
+    {
+        self::assertFalse($this->getSigner()->verify($signature, 'testing', self::$ecdsaKeys['public1']));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public function malformedSignatures(): iterable
+    {
+        yield 'single byte' => ['0'];
+        yield 'too short' => ['too-short'];
+        yield 'odd length' => ['abcdefghijklmnopq'];
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::verify
+     * @covers ::guardAgainstIncompatibleKey
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter
+     * @covers \Lcobucci\JWT\Signer\OpenSSL
+     *
+     * @uses \Lcobucci\JWT\Signer\Ecdsa::__construct
+     * @uses \Lcobucci\JWT\Signer\Key\InMemory
+     */
+    public function verifyShouldReturnFalseWhenSignatureHasLeadingZeroComponents(): void
+    {
+        // R = 1 and S = 1, left-padded with zero bytes to the point size (GHSA-g3gx-p6xp-9gxq)
+        $point = str_repeat("\0", 31) . "\1";
+
+        self::assertFalse(
+            $this->getSigner()->verify($point . $point, 'testing', self::$ecdsaKeys['public1'])
         );
     }
 }

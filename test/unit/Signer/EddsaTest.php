@@ -10,6 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 use function sodium_crypto_sign_detached;
 use function sodium_crypto_sign_verify_detached;
+use function str_repeat;
+
+use const SODIUM_CRYPTO_SIGN_BYTES;
 
 /** @coversDefaultClass \Lcobucci\JWT\Signer\Eddsa */
 final class EddsaTest extends TestCase
@@ -93,9 +96,21 @@ final class EddsaTest extends TestCase
 
         $this->expectException(InvalidKeyProvided::class);
         $this->expectExceptionCode(0);
-        $this->expectExceptionMessage('SODIUM_CRYPTO_SIGN_BYTES');
+        $this->expectExceptionMessage('SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES');
 
-        $signer->verify('testing', 'testing', InMemory::plainText('blablabla'));
+        $signer->verify(str_repeat('a', SODIUM_CRYPTO_SIGN_BYTES), 'testing', InMemory::plainText('blablabla'));
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::verify
+     *
+     * @uses \Lcobucci\JWT\Signer\Key\InMemory
+     */
+    public function verifyShouldReturnFalseWhenSignatureHasAnInvalidLength(): void
+    {
+        self::assertFalse($this->getSigner()->verify('too-short', 'testing', self::$eddsaKeys['public1']));
     }
 
     /**
