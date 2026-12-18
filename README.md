@@ -1,4 +1,15 @@
 # JWT
+
+> **se7enxweb/jwt** is a maintained fork of the `lcobucci/jwt` 4.3 line. It keeps PHP 7.4 to 8.5
+> support for projects that cannot move to `lcobucci/jwt` 5.x (which needs PHP 8.2), and carries
+> the security fixes of later upstream releases backported to 4.3. The package replaces
+> `lcobucci/jwt` at its own version, so libraries that require `lcobucci/jwt` `^4.0` accept it:
+>
+> ```shell
+> composer require se7enxweb/jwt:~4.3.1
+> ```
+>
+> Fixes per release are listed on the [releases page](https://github.com/se7enxweb/jwt/releases).
 [![Gitter]](https://gitter.im/lcobucci/jwt?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 [![Total Downloads]](https://packagist.org/packages/lcobucci/jwt)
 [![Latest Stable Version]](https://packagist.org/packages/lcobucci/jwt)
