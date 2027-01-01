@@ -9,6 +9,7 @@ namespace Lcobucci\JWT\FunctionalTests;
 
 use Lcobucci\JWT\Builder;
 use Lcobucci\JWT\CheckForDeprecations;
+use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Parser;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Key\LocalFileReference;
@@ -16,6 +17,7 @@ use Lcobucci\JWT\Token;
 use Lcobucci\JWT\Signature;
 use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Hmac\Sha512;
+use Lcobucci\JWT\Token\UnsupportedHeaderFound;
 use ReflectionProperty;
 use function file_put_contents;
 use function sys_get_temp_dir;
@@ -242,5 +244,35 @@ class HmacTokenTest extends \PHPUnit\Framework\TestCase
             $token->verify($signer, $validKey),
             'Token can be validated against the **contents** of the key'
         );
+    }
+
+    /**
+     * @test
+     *
+     * @dataProvider parsers
+     *
+     * @covers Lcobucci\JWT\Parser
+     * @covers Lcobucci\JWT\Configuration
+     * @covers Lcobucci\JWT\Token\UnsupportedHeaderFound
+     */
+    public function criticalHeaderExtensionsAreRejectedEvenWhenTokenIsProperlySigned(Parser $parser)
+    {
+        $token = (new Builder())
+            ->withHeader('crit', ['urn:example:bound-to'])
+            ->withHeader('urn:example:bound-to', 'device-1')
+            ->getToken($this->signer, InMemory::plainText('testing'));
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        $parser->parse($token->toString());
+    }
+
+    public function parsers()
+    {
+        yield 'parser created directly' => [new Parser()];
+        yield 'parser of the configuration' => [
+            Configuration::forSymmetricSigner(new Sha256(), InMemory::plainText('testing'))->parser(),
+        ];
     }
 }
