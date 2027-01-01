@@ -54,9 +54,9 @@ final class MultibyteStringConverter implements SignatureConverter
 
         $asn1 = hex2bin(
             self::ASN1_SEQUENCE
-            . $lengthPrefix . dechex($totalLength)
-            . self::ASN1_INTEGER . dechex($lengthR) . $pointR
-            . self::ASN1_INTEGER . dechex($lengthS) . $pointS
+            . $lengthPrefix . self::encodeLength($totalLength)
+            . self::ASN1_INTEGER . self::encodeLength($lengthR) . $pointR
+            . self::ASN1_INTEGER . self::encodeLength($lengthS) . $pointS
         );
 
         return $asn1;
@@ -65,6 +65,19 @@ final class MultibyteStringConverter implements SignatureConverter
     private static function octetLength($data)
     {
         return (int) (mb_strlen($data, '8bit') / self::BYTE_SIZE);
+    }
+
+    /**
+     * Encodes a length as hex, always with full octets: dechex() gives one
+     * digit for a value below 16, and hex2bin() refuses an odd number of digits
+     *
+     * @param int $length
+     *
+     * @return string
+     */
+    private static function encodeLength($length)
+    {
+        return str_pad(dechex($length), self::BYTE_SIZE, '0', STR_PAD_LEFT);
     }
 
     private static function preparePositiveInteger($data)

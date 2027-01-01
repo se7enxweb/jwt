@@ -17,6 +17,9 @@ use Lcobucci\JWT\Signer\Ecdsa\Sha256;
 use Lcobucci\JWT\Signer\Ecdsa\Sha512;
 use Lcobucci\JWT\Signer\Keychain;
 use Lcobucci\JWT\Keys;
+use Lcobucci\JWT\Parsing\Encoder;
+use Lcobucci\JWT\Validation\Constraint\SignedWith;
+use Lcobucci\JWT\Validation\Validator;
 
 /**
  * @author Luís Otávio Cobucci Oblonczyk <lcobucci@gmail.com>
@@ -261,6 +264,42 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
     public function verifyShouldReturnTrueWhenKeyIsRight(Token $token)
     {
         $this->assertTrue($token->verify($this->signer, static::$ecdsaKeys['public1']));
+    }
+
+    /**
+     * @test
+     *
+     * @depends builderCanGenerateAToken
+     *
+     * @covers Lcobucci\JWT\Builder
+     * @covers Lcobucci\JWT\Parser
+     * @covers Lcobucci\JWT\Token
+     * @covers Lcobucci\JWT\Signature
+     * @covers Lcobucci\JWT\Parsing\Encoder
+     * @covers Lcobucci\JWT\Claim\Factory
+     * @covers Lcobucci\JWT\Claim\Basic
+     * @covers Lcobucci\JWT\Signer\Key
+     * @covers Lcobucci\JWT\Signer\BaseSigner
+     * @covers Lcobucci\JWT\Signer\Ecdsa
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter
+     * @covers Lcobucci\JWT\Signer\Ecdsa\Sha256
+     * @covers \Lcobucci\JWT\Signer\OpenSSL
+     * @covers \Lcobucci\JWT\Parsing\Decoder
+     * @covers \Lcobucci\JWT\Validation\Validator
+     * @covers \Lcobucci\JWT\Validation\Constraint\SignedWith
+     */
+    public function tokenShouldNotBeValidWhenSignatureHasManyLeadingZeroBytes(Token $token)
+    {
+        // R = 1 and S = 1 in the full size of the curve (GHSA-g3gx-p6xp-9gxq)
+        $point  = str_repeat("\0", 31) . "\1";
+        $forged = (new Parser())->parse(
+            $token->payload() . '.' . (new Encoder())->base64UrlEncode($point . $point)
+        );
+
+        $this->assertFalse($forged->verify($this->signer, static::$ecdsaKeys['public1']));
+        $this->assertFalse(
+            (new Validator())->validate($forged, new SignedWith($this->signer, static::$ecdsaKeys['public1']))
+        );
     }
 
     /**
