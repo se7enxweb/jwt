@@ -9,6 +9,7 @@ use Lcobucci\JWT\Signer\Hmac\Sha512;
 use Lcobucci\JWT\Signer\Hmac\UnsafeSha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Token;
+use Lcobucci\JWT\Token\UnsupportedHeaderFound;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\RequiredConstraintsViolated;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,7 @@ use function tempnam;
  * @covers \Lcobucci\JWT\Token\Plain
  * @covers \Lcobucci\JWT\Token\DataSet
  * @covers \Lcobucci\JWT\Token\Signature
+ * @covers \Lcobucci\JWT\Token\UnsupportedHeaderFound
  * @covers \Lcobucci\JWT\Signer\Key\InMemory
  * @covers \Lcobucci\JWT\Signer\Hmac
  * @covers \Lcobucci\JWT\Signer\Hmac\Sha256
@@ -183,5 +185,19 @@ class HmacTokenTest extends TestCase
             ),
             'Token can be validated against the **contents** of the key'
         );
+    }
+
+    /** @test */
+    public function criticalHeaderExtensionsAreRejectedEvenWhenTokenIsProperlySigned(): void
+    {
+        $token = $this->config->builder()
+            ->withHeader('crit', ['urn:example:bound-to'])
+            ->withHeader('urn:example:bound-to', 'device-1')
+            ->getToken($this->config->signer(), $this->config->signingKey());
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        $this->config->parser()->parse($token->toString());
     }
 }

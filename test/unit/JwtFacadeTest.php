@@ -10,6 +10,7 @@ use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Hmac\Sha384;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Token\Plain;
+use Lcobucci\JWT\Token\UnsupportedHeaderFound;
 use Lcobucci\JWT\Validation\Constraint\IssuedBy;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use Lcobucci\JWT\Validation\Constraint\StrictValidAt;
@@ -157,6 +158,34 @@ final class JwtFacadeTest extends TestCase
         );
 
         self::assertInstanceOf(Plain::class, $token);
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::issue
+     * @covers ::parse
+     *
+     * @uses \Lcobucci\JWT\Token\UnsupportedHeaderFound
+     */
+    public function criticalHeaderExtensionsAreRejectedEvenWhenTokenIsProperlySigned(): void
+    {
+        $token = (new JwtFacade(null, $this->clock))->issue(
+            $this->signer,
+            $this->key,
+            static fn (Builder $builder): Builder => $builder
+                ->withHeader('crit', ['urn:example:bound-to'])
+                ->withHeader('urn:example:bound-to', 'device-1')
+        );
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        (new JwtFacade())->parse(
+            $token->toString(),
+            new SignedWith($this->signer, $this->key),
+            new StrictValidAt($this->clock)
+        );
     }
 
     /**
