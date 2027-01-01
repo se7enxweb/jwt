@@ -88,12 +88,12 @@ class TokenTest extends \PHPUnit\Framework\TestCase
      * @uses \Lcobucci\JWT\Token::hasHeader
      *
      * @covers ::getHeader
-     *
-     * @expectedException \OutOfBoundsException
-     * @expectedExceptionMessageRegExp /testing/
      */
     public function getHeaderMustRaiseExceptionWhenHeaderIsNotConfigured()
     {
+        $this->expectException(\OutOfBoundsException::class);
+        $this->expectExceptionMessageMatches('/testing/');
+
         $token = new Token(['test' => 'testing']);
 
         $token->getHeader('testing');
@@ -236,12 +236,12 @@ class TokenTest extends \PHPUnit\Framework\TestCase
      * @uses Lcobucci\JWT\Claim\Basic
      *
      * @covers ::getClaim
-     *
-     * @expectedException \OutOfBoundsException
-     * @expectedExceptionMessageRegExp /testing/
      */
     public function getClaimShouldRaiseExceptionWhenClaimIsNotConfigured()
     {
+        $this->expectException(\OutOfBoundsException::class);
+        $this->expectExceptionMessageMatches('/testing/');
+
         $token = new Token();
         $token->getClaim('testing');
     }
@@ -291,7 +291,7 @@ class TokenTest extends \PHPUnit\Framework\TestCase
      */
     public function getClaimShouldEmitDeprecationMessageWhenAccessingAudClaimArray()
     {
-        $this->expectDeprecation('You will only get the first array entry as a string. Use Token::claims()->get() instead.');
+        $this->expectDeprecationMessages('You will only get the first array entry as a string. Use Token::claims()->get() instead.');
         $token = new Token([], ['aud' => ['test1', 'test2']]);
 
         $this->assertEquals('test1', $token->getClaim('aud'));
@@ -974,7 +974,7 @@ class TokenTest extends \PHPUnit\Framework\TestCase
      */
     public function isExpiredShouldReturnFalseWhenTokenIsNotExpired()
     {
-        $this->expectDeprecation('Not providing the current time is deprecated. Please pass an instance of DateTimeInterface.');
+        $this->expectDeprecationMessages('Not providing the current time is deprecated. Please pass an instance of DateTimeInterface.');
 
         $token = new Token(
             ['alg' => 'none'],

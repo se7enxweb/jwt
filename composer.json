@@ -1,12 +1,17 @@
 {
-    "name": "lcobucci/jwt",
-    "description": "A simple library to work with JSON Web Token and JSON Web Signature",
+    "name": "se7enxweb/jwt",
+    "description": "A simple library to work with JSON Web Token and JSON Web Signature (se7enxweb fork of lcobucci/jwt 3.4 with security fixes backported, for PHP 7.3 to 8.6)",
     "type": "library",
     "authors": [
         {
             "name": "Luís Otávio Cobucci Oblonczyk",
             "email": "lcobucci@gmail.com",
             "role": "Developer"
+        },
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com",
+            "role": "Fork maintainer"
         }
     ],
     "keywords": [
@@ -17,16 +22,16 @@
         "BSD-3-Clause"
     ],
     "require": {
-        "php": "^5.6 || ^7.0",
+        "php": "^7.3 || ^8.0",
         "ext-mbstring": "*",
         "ext-openssl": "*"
     },
+    "replace": {
+        "lcobucci/jwt": "self.version"
+    },
     "require-dev": {
-        "phpunit/phpunit": "^5.7 || ^7.3",
-        "squizlabs/php_codesniffer": "~2.3",
-        "phpmd/phpmd": "~2.2",
-        "phpunit/php-invoker": "~1.1",
-        "mikey179/vfsstream": "~1.5"
+        "mikey179/vfsstream": "^1.6.11",
+        "phpunit/phpunit": "^9.5.10"
     },
     "autoload": {
         "psr-4": {
@@ -51,7 +56,8 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "3.1-dev"
+            "dev-3.4.x": "3.4.x-dev"
         }
-    }
+    },
+    "homepage": "https://github.com/se7enxweb/jwt"
 }

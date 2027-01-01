@@ -13,15 +13,17 @@ namespace Lcobucci\JWT;
  */
 class SignatureTest extends \PHPUnit\Framework\TestCase
 {
+    use AttributeAssertions;
+
     /**
-     * @var Signer|\PHPUnit_Framework_MockObject_MockObject
+     * @var Signer|\PHPUnit\Framework\MockObject\MockObject
      */
     protected $signer;
 
     /**
      * {@inheritdoc}
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->signer = $this->createMock(Signer::class);
     }

@@ -13,6 +13,8 @@ namespace Lcobucci\JWT;
  */
 class ValidationDataTest extends \PHPUnit\Framework\TestCase
 {
+    use AttributeAssertions;
+
     /**
      * @test
      *

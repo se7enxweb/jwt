@@ -26,6 +26,7 @@ use Lcobucci\JWT\Signer\Rsa\Sha512;
  */
 class RsaTokenTest extends \PHPUnit\Framework\TestCase
 {
+    use \Lcobucci\JWT\AttributeAssertions;
     use CheckForDeprecations;
     use Keys;
 
@@ -45,8 +46,6 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
-     * @expectedException \InvalidArgumentException
-     *
      * @covers Lcobucci\JWT\Builder
      * @covers Lcobucci\JWT\Token
      * @covers Lcobucci\JWT\Signature
@@ -61,6 +60,8 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderShouldRaiseExceptionWhenKeyIsInvalid()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
         (new Builder())->setId(1)
@@ -72,8 +73,6 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @test
-     *
-     * @expectedException \InvalidArgumentException
      *
      * @covers Lcobucci\JWT\Builder
      * @covers Lcobucci\JWT\Token
@@ -89,6 +88,8 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderShouldRaiseExceptionWhenKeyIsNotRsaCompatible()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
         (new Builder())->setId(1)
@@ -115,7 +116,7 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderCanGenerateAToken()
     {
-        $this->expectDeprecation('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
+        $this->expectDeprecationMessages('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
 
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
@@ -208,8 +209,6 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
-     * @expectedException \InvalidArgumentException
-     *
      * @depends builderCanGenerateAToken
      *
      * @covers Lcobucci\JWT\Builder
@@ -227,6 +226,8 @@ class RsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function verifyShouldRaiseExceptionWhenKeyIsNotRsaCompatible(Token $token)
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $this->assertFalse($token->verify($this->signer, self::$ecdsaKeys['public1']));
     }
 

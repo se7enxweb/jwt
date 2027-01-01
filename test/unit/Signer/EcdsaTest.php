@@ -70,7 +70,7 @@ class EcdsaTest extends \PHPUnit\Framework\TestCase
 
         $publicKey = openssl_pkey_get_public(self::$ecdsaKeys['public1']->getContent());
 
-        self::assertInternalType('resource', $publicKey);
+        self::assertNotFalse($publicKey);
         self::assertSame(
             1,
             openssl_verify(
@@ -99,7 +99,7 @@ class EcdsaTest extends \PHPUnit\Framework\TestCase
         $payload    = 'testing';
         $privateKey = openssl_pkey_get_private(self::$ecdsaKeys['private']->getContent());
 
-        self::assertInternalType('resource', $privateKey);
+        self::assertNotFalse($privateKey);
 
         $signature = '';
         openssl_sign($payload, $signature, $privateKey, OPENSSL_ALGO_SHA256);

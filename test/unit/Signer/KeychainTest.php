@@ -13,6 +13,8 @@ namespace Lcobucci\JWT\Signer;
  */
 class KeychainTest extends \PHPUnit\Framework\TestCase
 {
+    use \Lcobucci\JWT\AttributeAssertions;
+
     /**
      * @test
      *

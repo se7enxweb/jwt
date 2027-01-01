@@ -72,9 +72,9 @@ final class CompatibilityLayerTest extends TestCase
     /** @test */
     public function registeredDateClaimsShouldBeConvertedToDateObjects()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // iat
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // nbf
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // exp
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // iat
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // nbf
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.'); // exp
 
         $now = time();
 

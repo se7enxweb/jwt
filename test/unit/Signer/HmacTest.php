@@ -14,14 +14,14 @@ namespace Lcobucci\JWT\Signer;
 class HmacTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * @var Hmac|\PHPUnit_Framework_MockObject_MockObject
+     * @var Hmac|\PHPUnit\Framework\MockObject\MockObject
      */
     protected $signer;
 
     /**
      * {@inheritdoc}
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->signer = $this->getMockForAbstractClass(Hmac::class);
 
