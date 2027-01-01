@@ -2,7 +2,8 @@
 
 > **se7enxweb/jwt** 3.4 is a maintained fork of the `lcobucci/jwt` 3.4 line for projects on PHP 7.3, which cannot
 > use 4.3 (PHP 7.4) or 5.x. It carries the security fixes of later upstream releases and also runs on PHP 8.
-> The package replaces `lcobucci/jwt` at its own version, so libraries that accept `lcobucci/jwt` `^3.4` accept it:
+> The package takes the place of `lcobucci/jwt` at its own version, so libraries that accept `lcobucci/jwt` `^3.4`
+> accept it:
 >
 > ```shell
 > composer require se7enxweb/jwt:~3.4.7

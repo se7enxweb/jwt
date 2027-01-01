@@ -26,8 +26,11 @@
         "ext-mbstring": "*",
         "ext-openssl": "*"
     },
-    "replace": {
+    "provide": {
         "lcobucci/jwt": "self.version"
+    },
+    "conflict": {
+        "lcobucci/jwt": "*"
     },
     "require-dev": {
         "mikey179/vfsstream": "^1.6.11",
