@@ -1,7 +1,7 @@
 # JWT
 
 > **se7enxweb/jwt** is a maintained fork of `lcobucci/jwt`. This is its 5.7 line, with the same code as
-> `lcobucci/jwt` 5.7.1. The package provides `lcobucci/jwt` at its own version, so libraries that require
+> `lcobucci/jwt` 5.7.2. The package provides `lcobucci/jwt` at its own version, so libraries that require
 > `lcobucci/jwt` `^5.0` accept it. Composer does not warn you about a new advisory for `lcobucci/jwt` when you
 > use this package:
 >
