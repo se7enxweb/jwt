@@ -22,15 +22,17 @@ use RuntimeException;
  */
 class ParserTest extends \PHPUnit\Framework\TestCase
 {
+    use AttributeAssertions;
+
     /**
-     * @var Decoder|\PHPUnit_Framework_MockObject_MockObject
+     * @var Decoder|\PHPUnit\Framework\MockObject\MockObject
      */
     protected $decoder;
 
     /**
      * {@inheritdoc}
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->decoder = $this->createMock(Decoder::class);
     }
@@ -62,11 +64,11 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      *
      * @covers Lcobucci\JWT\Parser::parse
      * @covers Lcobucci\JWT\Parser::splitJwt
-     *
-     * @expectedException InvalidArgumentException
      */
     public function parseMustRaiseExceptionWhenJWSIsNotAString()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $parser = $this->createParser();
         $parser->parse(['asdasd']);
     }
@@ -78,11 +80,11 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      *
      * @covers Lcobucci\JWT\Parser::parse
      * @covers Lcobucci\JWT\Parser::splitJwt
-     *
-     * @expectedException InvalidArgumentException
      */
     public function parseMustRaiseExceptionWhenJWSDontHaveThreeParts()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $parser = $this->createParser();
         $parser->parse('');
     }
@@ -95,11 +97,11 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      * @covers Lcobucci\JWT\Parser::parse
      * @covers Lcobucci\JWT\Parser::splitJwt
      * @covers Lcobucci\JWT\Parser::parseHeader
-     *
-     * @expectedException RuntimeException
      */
     public function parseMustRaiseExceptionWhenHeaderCannotBeDecoded()
     {
+        $this->expectException(\RuntimeException::class);
+
         $this->decoder->expects($this->any())
                       ->method('jsonDecode')
                       ->willThrowException(new RuntimeException());
@@ -116,11 +118,11 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      * @covers Lcobucci\JWT\Parser::parse
      * @covers Lcobucci\JWT\Parser::splitJwt
      * @covers Lcobucci\JWT\Parser::parseHeader
-     *
-     * @expectedException InvalidArgumentException
      */
     public function parseMustRaiseExceptionWhenHeaderIsFromAnEncryptedToken()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $this->decoder->expects($this->any())
                       ->method('jsonDecode')
                       ->willReturn(['enc' => 'AAA']);
@@ -148,13 +150,9 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      */
     public function parseMustReturnANonSignedTokenWhenSignatureIsNotInformed()
     {
-        $this->decoder->expects($this->at(1))
+        $this->decoder->expects($this->exactly(2))
                       ->method('jsonDecode')
-                      ->willReturn(['typ' => 'JWT', 'alg' => 'none']);
-
-        $this->decoder->expects($this->at(3))
-                      ->method('jsonDecode')
-                      ->willReturn(['aud' => 'test']);
+                      ->willReturnOnConsecutiveCalls(['typ' => 'JWT', 'alg' => 'none'], ['aud' => 'test']);
 
         $parser = $this->createParser();
         $token = $parser->parse('a.a.');
@@ -182,13 +180,9 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      */
     public function parseShouldReplicateClaimValueOnHeaderWhenNeeded()
     {
-        $this->decoder->expects($this->at(1))
+        $this->decoder->expects($this->exactly(2))
                       ->method('jsonDecode')
-                      ->willReturn(['typ' => 'JWT', 'alg' => 'none', 'aud' => 'test']);
-
-        $this->decoder->expects($this->at(3))
-                      ->method('jsonDecode')
-                      ->willReturn(['aud' => 'test']);
+                      ->willReturnOnConsecutiveCalls(['typ' => 'JWT', 'alg' => 'none', 'aud' => 'test'], ['aud' => 'test']);
 
         $parser = $this->createParser();
         $token = $parser->parse('a.a.');
@@ -221,17 +215,13 @@ class ParserTest extends \PHPUnit\Framework\TestCase
      */
     public function parseMustReturnASignedTokenWhenSignatureIsInformed()
     {
-        $this->decoder->expects($this->at(1))
+        $this->decoder->expects($this->exactly(2))
                       ->method('jsonDecode')
-                      ->willReturn(['typ' => 'JWT', 'alg' => 'HS256']);
+                      ->willReturnOnConsecutiveCalls(['typ' => 'JWT', 'alg' => 'HS256'], ['aud' => 'test']);
 
-        $this->decoder->expects($this->at(3))
-                      ->method('jsonDecode')
-                      ->willReturn(['aud' => 'test']);
-
-        $this->decoder->expects($this->at(4))
+        $this->decoder->expects($this->exactly(3))
                       ->method('base64UrlDecode')
-                      ->willReturn('aaa');
+                      ->willReturnOnConsecutiveCalls('a_dec', 'b_dec', 'aaa');
 
         $parser = $this->createParser();
         $token = $parser->parse('a.a.a');

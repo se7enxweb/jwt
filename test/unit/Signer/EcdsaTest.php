@@ -70,7 +70,7 @@ class EcdsaTest extends \PHPUnit\Framework\TestCase
 
         $publicKey = openssl_pkey_get_public(self::$ecdsaKeys['public1']->getContent());
 
-        self::assertInternalType('resource', $publicKey);
+        self::assertNotFalse($publicKey);
         self::assertSame(
             1,
             openssl_verify(
@@ -99,7 +99,7 @@ class EcdsaTest extends \PHPUnit\Framework\TestCase
         $payload    = 'testing';
         $privateKey = openssl_pkey_get_private(self::$ecdsaKeys['private']->getContent());
 
-        self::assertInternalType('resource', $privateKey);
+        self::assertNotFalse($privateKey);
 
         $signature = '';
         openssl_sign($payload, $signature, $privateKey, OPENSSL_ALGO_SHA256);
@@ -113,5 +113,36 @@ class EcdsaTest extends \PHPUnit\Framework\TestCase
                 self::$ecdsaKeys['public1']
             )
         );
+    }
+
+    /**
+     * @test
+     * @dataProvider signaturesThatAreNotValid
+     *
+     * @covers \Lcobucci\JWT\Signer\Ecdsa::doVerify
+     * @covers \Lcobucci\JWT\Signer\Ecdsa::getKeyType
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\ConversionFailed
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter
+     * @covers \Lcobucci\JWT\Signer\OpenSSL
+     * @covers \Lcobucci\JWT\Signer\BaseSigner
+     *
+     * @uses \Lcobucci\JWT\Signer\Ecdsa::__construct
+     * @uses \Lcobucci\JWT\Signer\Key
+     */
+    public function verifyShouldReturnFalseWhenSignatureIsNotValid($signature)
+    {
+        self::assertFalse($this->getSigner()->verify($signature, 'testing', self::$ecdsaKeys['public1']));
+    }
+
+    public function signaturesThatAreNotValid()
+    {
+        $point = str_repeat("\0", 31) . "\1";
+
+        return [
+            'R = 1 and S = 1 (GHSA-g3gx-p6xp-9gxq)' => [$point . $point],
+            'single byte' => ['0'],
+            'too short' => ['too-short'],
+            'empty' => [''],
+        ];
     }
 }

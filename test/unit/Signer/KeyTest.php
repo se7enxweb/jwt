@@ -15,6 +15,8 @@ use org\bovigo\vfs\vfsStream;
  */
 class KeyTest extends \PHPUnit\Framework\TestCase
 {
+    use \Lcobucci\JWT\AttributeAssertions;
+
     /**
      * @before
      */
@@ -62,21 +64,19 @@ class KeyTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
-     * @expectedException \InvalidArgumentException
-     *
      * @covers Lcobucci\JWT\Signer\Key::__construct
      * @covers Lcobucci\JWT\Signer\Key::setContent
      * @covers Lcobucci\JWT\Signer\Key::readFile
      */
     public function constructShouldRaiseExceptionWhenFileDoesNotExists()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         new Key('file://' . vfsStream::url('root/test2.pem'));
     }
 
     /**
      * @test
-     *
-     * @expectedException \InvalidArgumentException
      *
      * @covers Lcobucci\JWT\Signer\Key::__construct
      * @covers Lcobucci\JWT\Signer\Key::setContent
@@ -84,6 +84,8 @@ class KeyTest extends \PHPUnit\Framework\TestCase
      */
     public function constructShouldRaiseExceptionWhenFileGetContentsFailed()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         new Key('file://' . vfsStream::url('root/emptyFolder'));
     }
 

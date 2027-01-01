@@ -7,6 +7,7 @@
 
 namespace Lcobucci\JWT\Signer;
 
+use Lcobucci\JWT\Signer\Ecdsa\ConversionFailed;
 use Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter;
 use Lcobucci\JWT\Signer\Ecdsa\SignatureConverter;
 use const OPENSSL_KEYTYPE_EC;
@@ -24,7 +25,7 @@ abstract class Ecdsa extends OpenSSL
      */
     private $converter;
 
-    public function __construct(SignatureConverter $converter = null)
+    public function __construct(?SignatureConverter $converter = null)
     {
         $this->converter = $converter ?: new MultibyteStringConverter();
     }
@@ -45,11 +46,13 @@ abstract class Ecdsa extends OpenSSL
      */
     public function doVerify($expected, $payload, Key $key)
     {
-        return parent::doVerify(
-            $this->converter->toAsn1($expected, $this->getKeyLength()),
-            $payload,
-            $key
-        );
+        try {
+            $asn1Signature = $this->converter->toAsn1($expected, $this->getKeyLength());
+        } catch (ConversionFailed $exception) {
+            return false;
+        }
+
+        return parent::doVerify($asn1Signature, $payload, $key);
     }
 
     /**

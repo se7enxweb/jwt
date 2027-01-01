@@ -39,17 +39,18 @@ use PHPUnit\Framework\TestCase;
  */
 class BuilderTest extends TestCase
 {
+    use AttributeAssertions;
     use CheckForDeprecations;
 
     /**
-     * @var Encoder|\PHPUnit_Framework_MockObject_MockObject
+     * @var Encoder|\PHPUnit\Framework\MockObject\MockObject
      */
     protected $encoder;
 
     /**
      * {@inheritdoc}
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->encoder = $this->createMock(Encoder::class);
     }
@@ -99,7 +100,7 @@ class BuilderTest extends TestCase
      */
     public function permittedForCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->permittedFor('test', true);
@@ -140,7 +141,7 @@ class BuilderTest extends TestCase
      */
     public function expiresAtMustChangeTheExpClaim()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
         $builder->expiresAt('2');
@@ -167,7 +168,7 @@ class BuilderTest extends TestCase
      */
     public function expiresAtCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->expiresAt(new DateTimeImmutable('@2'), true);
@@ -189,7 +190,7 @@ class BuilderTest extends TestCase
      */
     public function expiresAtMustKeepAFluentInterface()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
 
@@ -233,7 +234,7 @@ class BuilderTest extends TestCase
      */
     public function identifiedByCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->identifiedBy('2', true);
@@ -274,7 +275,7 @@ class BuilderTest extends TestCase
      */
     public function issuedAtMustChangeTheIatClaim()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
         $builder->issuedAt('2');
@@ -300,7 +301,7 @@ class BuilderTest extends TestCase
      */
     public function issuedAtCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->issuedAt(new DateTimeImmutable('@2'), true);
@@ -322,7 +323,7 @@ class BuilderTest extends TestCase
      */
     public function issuedAtMustKeepAFluentInterface()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
 
@@ -366,7 +367,7 @@ class BuilderTest extends TestCase
      */
     public function issuedByCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->issuedBy('2', true);
@@ -407,7 +408,7 @@ class BuilderTest extends TestCase
      */
     public function canOnlyBeUsedAfterMustChangeTheNbfClaim()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
         $builder->canOnlyBeUsedAfter('2');
@@ -433,7 +434,7 @@ class BuilderTest extends TestCase
      */
     public function canOnlyBeUsedAfterCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->canOnlyBeUsedAfter(new DateTimeImmutable('@2'), true);
@@ -455,7 +456,7 @@ class BuilderTest extends TestCase
      */
     public function canOnlyBeUsedAfterMustKeepAFluentInterface()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
 
         $builder = $this->createBuilder();
 
@@ -499,7 +500,7 @@ class BuilderTest extends TestCase
      */
     public function relatedToCanReplicateItemOnHeader()
     {
-        $this->expectDeprecation('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
+        $this->expectDeprecationMessages('Replicating claims as headers is deprecated and will removed from v4.0. Please manually set the header if you need it replicated.');
 
         $builder = $this->createBuilder();
         $builder->relatedTo('2', true);
@@ -591,10 +592,10 @@ class BuilderTest extends TestCase
      */
     public function withClaimShouldSendDeprecationNoticeWhenTryingToConfigureARegisteredClaim($name, $value, $expected, $otherMessage = null)
     {
-        $this->expectDeprecation('The use of the method "withClaim" is deprecated for registered claims. Please use dedicated method instead.');
+        $this->expectDeprecationMessages('The use of the method "withClaim" is deprecated for registered claims. Please use dedicated method instead.');
 
         if ($otherMessage) {
-            $this->expectDeprecation($otherMessage);
+            $this->expectDeprecationMessages($otherMessage);
         }
 
         $token = $this->createBuilder()
@@ -634,7 +635,7 @@ class BuilderTest extends TestCase
     public function setShouldSendDeprecationNoticeWhenTryingToConfigureARegisteredClaim($name, $value, $expected, $otherMessage = null)
     {
         if ($otherMessage) {
-            $this->expectDeprecation($otherMessage);
+            $this->expectDeprecationMessages($otherMessage);
         }
 
         $token = $this->createBuilder()
@@ -707,7 +708,7 @@ class BuilderTest extends TestCase
      */
     public function signMustConfigureSignerAndKey()
     {
-        $this->expectDeprecation('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
+        $this->expectDeprecationMessages('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
 
         $signer = $this->createMock(Signer::class);
 
@@ -726,7 +727,7 @@ class BuilderTest extends TestCase
      */
     public function signMustKeepAFluentInterface()
     {
-        $this->expectDeprecation('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
+        $this->expectDeprecationMessages('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
 
         $signer = $this->createMock(Signer::class);
         $builder = $this->createBuilder();

@@ -2,7 +2,6 @@
 namespace Lcobucci\JWT\Signer;
 
 use InvalidArgumentException;
-use function is_resource;
 use function openssl_error_string;
 use function openssl_free_key;
 use function openssl_pkey_get_details;
@@ -26,7 +25,7 @@ abstract class OpenSSL extends BaseSigner
 
             return $signature;
         } finally {
-            openssl_free_key($privateKey);
+            $this->freeKey($privateKey);
         }
     }
 
@@ -34,7 +33,7 @@ abstract class OpenSSL extends BaseSigner
      * @param string $pem
      * @param string $passphrase
      *
-     * @return resource
+     * @return resource|\OpenSSLAsymmetricKey
      */
     private function getPrivateKey($pem, $passphrase)
     {
@@ -54,7 +53,7 @@ abstract class OpenSSL extends BaseSigner
     {
         $publicKey = $this->getPublicKey($key->getContent());
         $result    = openssl_verify($payload, $expected, $publicKey, $this->getAlgorithm());
-        openssl_free_key($publicKey);
+        $this->freeKey($publicKey);
 
         return $result === 1;
     }
@@ -62,7 +61,7 @@ abstract class OpenSSL extends BaseSigner
     /**
      * @param string $pem
      *
-     * @return resource
+     * @return resource|\OpenSSLAsymmetricKey
      */
     private function getPublicKey($pem)
     {
@@ -75,13 +74,13 @@ abstract class OpenSSL extends BaseSigner
     /**
      * Raises an exception when the key type is not the expected type
      *
-     * @param resource|bool $key
+     * @param resource|\OpenSSLAsymmetricKey|false $key
      *
      * @throws InvalidArgumentException
      */
     private function validateKey($key)
     {
-        if (! is_resource($key)) {
+        if ($key === false) {
             throw InvalidKeyProvided::cannotBeParsed(openssl_error_string());
         }
 
@@ -89,6 +88,18 @@ abstract class OpenSSL extends BaseSigner
 
         if (! isset($details['key']) || $details['type'] !== $this->getKeyType()) {
             throw InvalidKeyProvided::incompatibleKey();
+        }
+    }
+
+    /**
+     * Frees the key: PHP 8 does it on its own, and openssl_free_key() is deprecated there
+     *
+     * @param resource|\OpenSSLAsymmetricKey $key
+     */
+    private function freeKey($key)
+    {
+        if (PHP_VERSION_ID < 80000) {
+            openssl_free_key($key);
         }
     }
 

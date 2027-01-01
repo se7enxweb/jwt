@@ -13,6 +13,8 @@ namespace Lcobucci\JWT\Claim;
  */
 class BasicTest extends \PHPUnit\Framework\TestCase
 {
+    use \Lcobucci\JWT\AttributeAssertions;
+
     /**
      * @test
      *

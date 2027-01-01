@@ -38,8 +38,8 @@ class UnsignedTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderCanGenerateAToken()
     {
-        $this->expectDeprecation('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
-        $this->expectDeprecation('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
+        $this->expectDeprecationMessages('Using integers for registered date claims is deprecated, please use DateTimeImmutable objects instead.');
+        $this->expectDeprecationMessages('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
 
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 

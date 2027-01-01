@@ -21,6 +21,7 @@ final class MultibyteStringConverterTest extends TestCase
      * @covers ::toAsn1
      * @covers ::octetLength
      * @covers ::preparePositiveInteger
+     * @covers ::encodeLength
      */
     public function toAsn1ShouldReturnThePointsInAnAsn1SequenceFormat(
         $r,
@@ -70,6 +71,12 @@ final class MultibyteStringConverterTest extends TestCase
     public function pointsConversionData()
     {
         return [
+            // R and S shrink to one byte, so that their length is one hex digit (GHSA-g3gx-p6xp-9gxq)
+            'R and S with many leading zero bytes' => [
+                '0000000000000000000000000000000000000000000000000000000000000001',
+                '0000000000000000000000000000000000000000000000000000000000000001',
+                '3006020101020101',
+            ],
             [
                 'efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716',
                 'f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8',

@@ -19,14 +19,14 @@ class BaseSignerTest extends \PHPUnit\Framework\TestCase
     use CheckForDeprecations;
 
     /**
-     * @var BaseSigner|\PHPUnit_Framework_MockObject_MockObject
+     * @var BaseSigner|\PHPUnit\Framework\MockObject\MockObject
      */
     protected $signer;
 
     /**
      * {@inheritdoc}
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->signer = $this->getMockForAbstractClass(BaseSigner::class);
 
@@ -81,7 +81,7 @@ class BaseSignerTest extends \PHPUnit\Framework\TestCase
      */
     public function signShouldConvertKeyWhenItsNotAnObject()
     {
-        $this->expectDeprecation('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
+        $this->expectDeprecationMessages('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
 
         $this->signer->expects($this->once())
                      ->method('createHash')
@@ -123,7 +123,7 @@ class BaseSignerTest extends \PHPUnit\Framework\TestCase
      */
     public function verifyShouldConvertKeyWhenItsNotAnObject()
     {
-        $this->expectDeprecation('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
+        $this->expectDeprecationMessages('Implicit conversion of keys from strings is deprecated. Please use InMemory or LocalFileReference classes.');
 
         $this->signer->expects($this->once())
                      ->method('doVerify')

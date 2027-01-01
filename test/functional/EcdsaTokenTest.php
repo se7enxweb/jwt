@@ -17,6 +17,9 @@ use Lcobucci\JWT\Signer\Ecdsa\Sha256;
 use Lcobucci\JWT\Signer\Ecdsa\Sha512;
 use Lcobucci\JWT\Signer\Keychain;
 use Lcobucci\JWT\Keys;
+use Lcobucci\JWT\Parsing\Encoder;
+use Lcobucci\JWT\Validation\Constraint\SignedWith;
+use Lcobucci\JWT\Validation\Validator;
 
 /**
  * @author Luís Otávio Cobucci Oblonczyk <lcobucci@gmail.com>
@@ -27,6 +30,7 @@ use Lcobucci\JWT\Keys;
  */
 class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
 {
+    use \Lcobucci\JWT\AttributeAssertions;
     use CheckForDeprecations;
     use Keys;
 
@@ -46,8 +50,6 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
-     * @expectedException \InvalidArgumentException
-     *
      * @covers Lcobucci\JWT\Builder
      * @covers Lcobucci\JWT\Token
      * @covers Lcobucci\JWT\Signature
@@ -63,6 +65,8 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderShouldRaiseExceptionWhenKeyIsInvalid()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
         (new Builder())->setId(1)
@@ -74,8 +78,6 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
 
     /**
      * @test
-     *
-     * @expectedException \InvalidArgumentException
      *
      * @covers Lcobucci\JWT\Builder
      * @covers Lcobucci\JWT\Token
@@ -92,6 +94,8 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderShouldRaiseExceptionWhenKeyIsNotEcdsaCompatible()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
         (new Builder())->setId(1)
@@ -119,7 +123,7 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function builderCanGenerateAToken()
     {
-        $this->expectDeprecation('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
+        $this->expectDeprecationMessages('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
 
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
@@ -215,8 +219,6 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
-     * @expectedException \InvalidArgumentException
-     *
      * @depends builderCanGenerateAToken
      *
      * @covers Lcobucci\JWT\Builder
@@ -235,6 +237,8 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function verifyShouldRaiseExceptionWhenKeyIsNotEcdsaCompatible(Token $token)
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $this->assertFalse($token->verify($this->signer, static::$rsaKeys['public']));
     }
 
@@ -265,6 +269,42 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      *
+     * @depends builderCanGenerateAToken
+     *
+     * @covers Lcobucci\JWT\Builder
+     * @covers Lcobucci\JWT\Parser
+     * @covers Lcobucci\JWT\Token
+     * @covers Lcobucci\JWT\Signature
+     * @covers Lcobucci\JWT\Parsing\Encoder
+     * @covers Lcobucci\JWT\Claim\Factory
+     * @covers Lcobucci\JWT\Claim\Basic
+     * @covers Lcobucci\JWT\Signer\Key
+     * @covers Lcobucci\JWT\Signer\BaseSigner
+     * @covers Lcobucci\JWT\Signer\Ecdsa
+     * @covers \Lcobucci\JWT\Signer\Ecdsa\MultibyteStringConverter
+     * @covers Lcobucci\JWT\Signer\Ecdsa\Sha256
+     * @covers \Lcobucci\JWT\Signer\OpenSSL
+     * @covers \Lcobucci\JWT\Parsing\Decoder
+     * @covers \Lcobucci\JWT\Validation\Validator
+     * @covers \Lcobucci\JWT\Validation\Constraint\SignedWith
+     */
+    public function tokenShouldNotBeValidWhenSignatureHasManyLeadingZeroBytes(Token $token)
+    {
+        // R = 1 and S = 1 in the full size of the curve (GHSA-g3gx-p6xp-9gxq)
+        $point  = str_repeat("\0", 31) . "\1";
+        $forged = (new Parser())->parse(
+            $token->payload() . '.' . (new Encoder())->base64UrlEncode($point . $point)
+        );
+
+        $this->assertFalse($forged->verify($this->signer, static::$ecdsaKeys['public1']));
+        $this->assertFalse(
+            (new Validator())->validate($forged, new SignedWith($this->signer, static::$ecdsaKeys['public1']))
+        );
+    }
+
+    /**
+     * @test
+     *
      * @covers Lcobucci\JWT\Builder
      * @covers Lcobucci\JWT\Token
      * @covers Lcobucci\JWT\Signature
@@ -280,7 +320,7 @@ class EcdsaTokenTest extends \PHPUnit\Framework\TestCase
      */
     public function everythingShouldWorkWithAKeyWithParams()
     {
-        $this->expectDeprecation('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
+        $this->expectDeprecationMessages('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().');
 
         $user = (object) ['name' => 'testing', 'email' => 'testing@abc.com'];
 
