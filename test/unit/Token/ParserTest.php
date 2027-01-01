@@ -116,6 +116,41 @@ final class ParserTest extends TestCase
 
     /**
      * @test
+     * @dataProvider criticalHeaders
+     *
+     * @covers ::__construct
+     * @covers ::parse
+     * @covers ::splitJwt
+     * @covers ::parseHeader
+     * @covers \Lcobucci\JWT\Token\UnsupportedHeaderFound
+     *
+     * @param mixed $critical
+     */
+    public function parseMustRaiseExceptionWhenHeaderHasCriticalExtensions($critical): void
+    {
+        $this->decoder->method('jsonDecode')
+                      ->willReturn(['typ' => 'JWT', 'crit' => $critical, 'urn:example:bound-to' => 'device-1']);
+
+        $parser = $this->createParser();
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        $parser->parse('a.a.');
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public function criticalHeaders(): iterable
+    {
+        yield 'unknown extension' => [['urn:example:bound-to']];
+        yield 'extension absent from the header' => [['urn:example:missing']];
+        yield 'empty list' => [[]];
+        yield 'not a list' => ['urn:example:bound-to'];
+        yield 'null' => [null];
+    }
+
+    /**
+     * @test
      *
      * @covers ::__construct
      * @covers ::parse

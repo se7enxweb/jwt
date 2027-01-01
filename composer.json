@@ -30,8 +30,11 @@
         "ext-sodium": "*",
         "lcobucci/clock": "^2.0 || ^3.0"
     },
-    "replace": {
+    "provide": {
         "lcobucci/jwt": "self.version"
+    },
+    "conflict": {
+        "lcobucci/jwt": "*"
     },
     "require-dev": {
         "infection/infection": "^0.21",
