@@ -33,8 +33,14 @@ jobs:
       - run: "composer validate --strict"
       - name: "Install highest dependencies"
         if: "matrix.dependencies == 'highest'"
+        env:
+          # setup-php switches Composer's security report off; the tests keep it
+          COMPOSER_NO_AUDIT: '0'
         run: "composer update --no-interaction --no-progress"
       - name: "Install lowest dependencies"
         if: "matrix.dependencies == 'lowest'"
+        env:
+          # setup-php switches Composer's security report off; the tests keep it
+          COMPOSER_NO_AUDIT: '0'
         run: "composer update --prefer-lowest --no-interaction --no-progress"
       - run: "vendor/bin/phpunit"

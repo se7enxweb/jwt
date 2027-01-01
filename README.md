@@ -6,7 +6,7 @@
 > accept it:
 >
 > ```shell
-> composer require se7enxweb/jwt:~3.4.7
+> composer require se7enxweb/jwt:~3.4.8
 > ```
 >
 > Fixes per release are listed on the [releases page](https://github.com/se7enxweb/jwt/releases).
