@@ -9,6 +9,7 @@ namespace Lcobucci\JWT;
 
 use Lcobucci\JWT\Claim\EqualsTo;
 use Lcobucci\JWT\Parsing\Decoder;
+use Lcobucci\JWT\Token\UnsupportedHeaderFound;
 use RuntimeException;
 
 /**
@@ -129,6 +130,41 @@ class ParserTest extends \PHPUnit\Framework\TestCase
 
         $parser = $this->createParser();
         $parser->parse('a.a.');
+    }
+
+    /**
+     * @test
+     * @dataProvider criticalHeaders
+     *
+     * @uses Lcobucci\JWT\Parser::__construct
+     *
+     * @covers Lcobucci\JWT\Parser::parse
+     * @covers Lcobucci\JWT\Parser::splitJwt
+     * @covers Lcobucci\JWT\Parser::parseHeader
+     * @covers Lcobucci\JWT\Token\UnsupportedHeaderFound
+     */
+    public function parseMustRaiseExceptionWhenHeaderHasCriticalExtensions($critical)
+    {
+        $this->decoder->expects($this->any())
+                      ->method('jsonDecode')
+                      ->willReturn(['typ' => 'JWT', 'crit' => $critical, 'urn:example:bound-to' => 'device-1']);
+
+        $parser = $this->createParser();
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        $parser->parse('a.a.');
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public function criticalHeaders()
+    {
+        yield 'unknown extension' => [['urn:example:bound-to']];
+        yield 'extension absent from the header' => [['urn:example:missing']];
+        yield 'empty list' => [[]];
+        yield 'not a list' => ['urn:example:bound-to'];
+        yield 'null' => [null];
     }
 
     /**

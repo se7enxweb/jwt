@@ -115,6 +115,11 @@ class Parser
             throw UnsupportedHeaderFound::encryption();
         }
 
+        // No extension is implemented, so RFC 7515 (section 4.1.11) requires rejecting any token using "crit"
+        if (array_key_exists('crit', $header)) {
+            throw UnsupportedHeaderFound::criticalExtensions();
+        }
+
         return $this->convertItems($header);
     }
 

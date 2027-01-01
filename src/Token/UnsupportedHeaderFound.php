@@ -12,4 +12,10 @@ final class UnsupportedHeaderFound extends InvalidArgumentException implements E
     {
         return new self('Encryption is not supported yet');
     }
+
+    /** @return self */
+    public static function criticalExtensions()
+    {
+        return new self('Critical header extensions are not supported');
+    }
 }
