@@ -1,5 +1,5 @@
 {
-    "name": "lcobucci/jwt",
+    "name": "se7enxweb/jwt",
     "description": "A simple library to work with JSON Web Token and JSON Web Signature",
     "license": [
         "BSD-3-Clause"
@@ -33,6 +33,12 @@
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "lcobucci/jwt": "*"
+    },
+    "provide": {
+        "lcobucci/jwt": "self.version"
     },
     "suggest": {
         "lcobucci/clock": ">= 3.2"
