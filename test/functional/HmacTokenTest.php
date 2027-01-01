@@ -223,7 +223,11 @@ class HmacTokenTest extends \PHPUnit\Framework\TestCase
 
         // 3.4.x implicitly extracts key contents, when `file://` is detected
         $reflectionContents = new ReflectionProperty(InMemory::class, 'content');
-        $reflectionContents->setAccessible(true);
+
+        if (PHP_VERSION_ID < 80100) {
+            $reflectionContents->setAccessible(true);
+        }
+
         $reflectionContents->setValue($invalidKey, 'file://' . $key);
 
         $token = (new Builder())
