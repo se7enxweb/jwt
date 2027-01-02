@@ -17,6 +17,11 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function memory_get_peak_usage;
+use function memory_get_usage;
+use function memory_reset_peak_usage;
+use function str_repeat;
+
 #[PHPUnit\CoversClass(Parser::class)]
 #[PHPUnit\CoversClass(InvalidTokenStructure::class)]
 #[PHPUnit\CoversClass(UnsupportedHeaderFound::class)]
@@ -47,6 +52,39 @@ final class ParserTest extends TestCase
         $this->expectExceptionMessage('The JWT string must have two dots');
 
         $parser->parse('.');
+    }
+
+    #[PHPUnit\Test]
+    public function parseMustRaiseExceptionWhenTokenHasMoreThanThreeParts(): void
+    {
+        $this->decoder->expects($this->never())->method(self::anything());
+
+        $parser = $this->createParser();
+
+        $this->expectException(InvalidTokenStructure::class);
+        $this->expectExceptionMessage('The JWT string must have two dots');
+
+        $parser->parse('a.b.c.d');
+    }
+
+    #[PHPUnit\Test]
+    public function parseMustNotAllocateMemoryForEachExtraSeparator(): void
+    {
+        $this->decoder->expects($this->never())->method(self::anything());
+
+        $parser = $this->createParser();
+        $length = 1_000_000;
+        $jwt    = str_repeat('.', $length);
+
+        memory_reset_peak_usage();
+        $initialUsage = memory_get_usage();
+
+        try {
+            $parser->parse($jwt);
+            self::fail('The token should have been rejected');
+        } catch (InvalidTokenStructure) {
+            self::assertLessThan(4 * $length, memory_get_peak_usage() - $initialUsage);
+        }
     }
 
     #[PHPUnit\Test]
@@ -141,6 +179,31 @@ final class ParserTest extends TestCase
         $this->expectExceptionMessage('Encryption is not supported yet');
 
         $parser->parse('a.a.a');
+    }
+
+    #[PHPUnit\Test]
+    #[PHPUnit\DataProvider('criticalHeaders')]
+    public function parseMustRaiseExceptionWhenHeaderHasCriticalExtensions(mixed $critical): void
+    {
+        $this->decoder->method('jsonDecode')
+                      ->willReturn(['typ' => 'JWT', 'crit' => $critical, 'urn:example:bound-to' => 'device-1']);
+
+        $parser = $this->createParser();
+
+        $this->expectException(UnsupportedHeaderFound::class);
+        $this->expectExceptionMessage('Critical header extensions are not supported');
+
+        $parser->parse('a.a.a');
+    }
+
+    /** @return iterable<string, array{mixed}> */
+    public static function criticalHeaders(): iterable
+    {
+        yield 'unknown extension' => [['urn:example:bound-to']];
+        yield 'extension absent from the header' => [['urn:example:missing']];
+        yield 'empty list' => [[]];
+        yield 'not a list' => ['urn:example:bound-to'];
+        yield 'null' => [null];
     }
 
     #[PHPUnit\Test]

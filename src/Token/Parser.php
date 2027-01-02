@@ -61,7 +61,8 @@ final class Parser implements ParserInterface
      */
     private function splitJwt(string $jwt): array
     {
-        $data = explode('.', $jwt);
+        // One more than the expected parts, to detect extra separators without allocating memory for each of them
+        $data = explode('.', $jwt, 4);
 
         if (count($data) !== 3) {
             throw InvalidTokenStructure::missingOrNotEnoughSeparators();
@@ -92,6 +93,11 @@ final class Parser implements ParserInterface
 
         if (array_key_exists('enc', $header)) {
             throw UnsupportedHeaderFound::encryption();
+        }
+
+        // No extension is implemented, so RFC 7515 (section 4.1.11) requires rejecting any token using "crit"
+        if (array_key_exists('crit', $header)) {
+            throw UnsupportedHeaderFound::criticalExtensions();
         }
 
         if (! array_key_exists('typ', $header)) {
