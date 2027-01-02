@@ -9,6 +9,7 @@ namespace Lcobucci\JWT;
 
 use Lcobucci\JWT\Claim\EqualsTo;
 use Lcobucci\JWT\Parsing\Decoder;
+use Lcobucci\JWT\Token\InvalidTokenStructure;
 use Lcobucci\JWT\Token\UnsupportedHeaderFound;
 use RuntimeException;
 
@@ -88,6 +89,51 @@ class ParserTest extends \PHPUnit\Framework\TestCase
 
         $parser = $this->createParser();
         $parser->parse('');
+    }
+
+    /**
+     * @test
+     *
+     * @uses Lcobucci\JWT\Parser::__construct
+     *
+     * @covers Lcobucci\JWT\Parser::parse
+     * @covers Lcobucci\JWT\Parser::splitJwt
+     */
+    public function parseMustRaiseExceptionWhenTokenHasMoreThanThreeParts()
+    {
+        $this->decoder->expects($this->never())->method($this->anything());
+
+        $parser = $this->createParser();
+
+        $this->expectException(InvalidTokenStructure::class);
+        $this->expectExceptionMessage('The JWT string must have two dots');
+
+        $parser->parse('a.b.c.d');
+    }
+
+    /**
+     * @test
+     *
+     * @uses Lcobucci\JWT\Parser::__construct
+     *
+     * @covers Lcobucci\JWT\Parser::parse
+     * @covers Lcobucci\JWT\Parser::splitJwt
+     */
+    public function parseMustNotAllocateMemoryForEachExtraSeparator()
+    {
+        $this->decoder->expects($this->never())->method($this->anything());
+
+        $parser = $this->createParser();
+        $length = 2000000;
+        $jwt    = str_repeat('.', $length);
+        $peak   = memory_get_peak_usage();
+
+        try {
+            $parser->parse($jwt);
+            $this->fail('The token should have been rejected');
+        } catch (InvalidTokenStructure $exception) {
+            $this->assertLessThan(4 * $length, memory_get_peak_usage() - $peak);
+        }
     }
 
     /**

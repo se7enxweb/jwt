@@ -89,7 +89,8 @@ class Parser
             throw InvalidTokenStructure::missingOrNotEnoughSeparators();
         }
 
-        $data = explode('.', $jwt);
+        // One more than the expected parts, to detect extra separators without allocating memory for each of them
+        $data = explode('.', $jwt, 4);
 
         if (count($data) != 3) {
             throw InvalidTokenStructure::missingOrNotEnoughSeparators();
