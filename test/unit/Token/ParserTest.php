@@ -9,6 +9,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function memory_get_peak_usage;
+use function str_repeat;
+
 /** @coversDefaultClass \Lcobucci\JWT\Token\Parser */
 final class ParserTest extends TestCase
 {
@@ -42,6 +45,51 @@ final class ParserTest extends TestCase
         $this->expectExceptionMessage('The JWT string must have two dots');
 
         $parser->parse('');
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::__construct
+     * @covers ::parse
+     * @covers ::splitJwt
+     * @covers \Lcobucci\JWT\Token\InvalidTokenStructure
+     */
+    public function parseMustRaiseExceptionWhenTokenHasMoreThanThreeParts(): void
+    {
+        $this->decoder->expects(self::never())->method(self::anything());
+
+        $parser = $this->createParser();
+
+        $this->expectException(InvalidTokenStructure::class);
+        $this->expectExceptionMessage('The JWT string must have two dots');
+
+        $parser->parse('a.b.c.d');
+    }
+
+    /**
+     * @test
+     *
+     * @covers ::__construct
+     * @covers ::parse
+     * @covers ::splitJwt
+     * @covers \Lcobucci\JWT\Token\InvalidTokenStructure
+     */
+    public function parseMustNotAllocateMemoryForEachExtraSeparator(): void
+    {
+        $this->decoder->expects(self::never())->method(self::anything());
+
+        $parser = $this->createParser();
+        $length = 2000000;
+        $jwt    = str_repeat('.', $length);
+        $peak   = memory_get_peak_usage();
+
+        try {
+            $parser->parse($jwt);
+            self::fail('The token should have been rejected');
+        } catch (InvalidTokenStructure $exception) {
+            self::assertLessThan(4 * $length, memory_get_peak_usage() - $peak);
+        }
     }
 
     /**

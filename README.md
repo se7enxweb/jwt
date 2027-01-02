@@ -7,7 +7,7 @@
 > Composer does not warn you about a new advisory for `lcobucci/jwt` when you use this package:
 >
 > ```shell
-> composer require se7enxweb/jwt:~4.3.2
+> composer require se7enxweb/jwt:~4.3.3
 > ```
 >
 > Fixes per release are listed on the [releases page](https://github.com/se7enxweb/jwt/releases).

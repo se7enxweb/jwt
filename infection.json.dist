@@ -22,6 +22,11 @@
                 "Lcobucci\\JWT\\Signer\\Ecdsa\\MultibyteStringConverter::retrievePositiveInteger"
             ]
         },
+        "IncrementInteger": {
+            "ignore": [
+                "Lcobucci\\JWT\\Token\\Parser::splitJwt"
+            ]
+        },
         "InstanceOf_": {
             "ignore": [
                 "Lcobucci\\JWT\\Signer\\OpenSSL::freeKey"
